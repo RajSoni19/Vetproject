@@ -4,7 +4,8 @@
 // grouped by supplier and sent on WhatsApp.
 import {ukDate} from "@/lib/uk-date";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, BarChart3, CheckCircle2, ChevronRight, Download, FileText, Minus, MessageCircle, Package, Plus, PoundSterling, RefreshCw, Search, Send, ShoppingCart, Trash2, Users, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BarChart3, Camera, CheckCircle2, ChevronRight, ClipboardList, Download, FileText, Minus, MessageCircle, Package, Plus, PoundSterling, RefreshCw, Search, Send, ShoppingCart, Trash2, Truck, Users, X } from "lucide-react";
+import { productIcon, productTone } from "@/lib/product-icons";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,7 +29,8 @@ function unitOf(name: string) {
 // "Cheapest" only when one supplier really is cheaper: not for a single price, nor for equal prices.
 const cheaperExists = (product: ProductComparison) => product.suppliers.length > 1 && product.bestPrice < product.highestPrice;
 
-export function SupplierPriceComparison({ companyId, companyName }: { companyId: string; companyName?: string }) {
+// home: shown as the ORS dashboard, with big shortcuts to the other ORS pages above the comparison.
+export function SupplierPriceComparison({ companyId, companyName, home = false }: { companyId: string; companyName?: string; home?: boolean }) {
   const [data, setData] = useState<PriceComparison | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -39,6 +41,8 @@ export function SupplierPriceComparison({ companyId, companyName }: { companyId:
   useEffect(() => { try { const saved = Number(window.localStorage.getItem("vtv.price-weeks.v1")); if ([10, 12, 26, 52, 104, 5200].includes(saved)) setWeeksState(saved); } catch { /* storage blocked */ } }, []);
   const setWeeks = (value: number) => { setWeeksState(value); try { window.localStorage.setItem("vtv.price-weeks.v1", String(value)); } catch { /* storage blocked */ } };
   const [query, setQuery] = useState("");
+  // Compared only: products bought from two or more suppliers. Long lists show 25 rows at a time.
+  const [comparedOnly, setComparedOnly] = useState(false), [showCount, setShowCount] = useState(25);
   const [order, setOrder] = useState<OrderLine[]>([]);
   const [notice, setNotice] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
@@ -94,8 +98,9 @@ export function SupplierPriceComparison({ companyId, companyName }: { companyId:
 
   const products = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (data?.products ?? []).filter(p => !q || matchesProductSearch([p.name, ...(p.aliases ?? [])], q) || p.suppliers.some(s => s.supplierName.toLowerCase().includes(q)));
-  }, [data, query]);
+    return (data?.products ?? []).filter(p => (!comparedOnly || p.suppliers.length > 1) && (!q || matchesProductSearch([p.name, ...(p.aliases ?? [])], q) || p.suppliers.some(s => s.supplierName.toLowerCase().includes(q))));
+  }, [data, query, comparedOnly]);
+  const shown = query.trim() ? products : products.slice(0, showCount);
   // Columns: the suppliers of the products on screen (most products first), so a product bought
   // only from a smaller supplier still shows its price; at most 6 columns fit the table.
   const supplierColumns = useMemo(() => {
@@ -177,6 +182,14 @@ export function SupplierPriceComparison({ companyId, companyName }: { companyId:
       <select aria-label="Period" value={weeks} onChange={e => setWeeks(Number(e.target.value))} className="field-control h-10 w-auto"><option value={10}>Last 10 weeks</option><option value={12}>Last 12 weeks</option><option value={26}>Last 26 weeks</option><option value={52}>Last year</option><option value={104}>Last 2 years</option><option value={5200}>All history</option></select>
     </div>
 
+    {home ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {([["/app/ors/supplier-invoices/upload", Camera, "Scan supplier invoice", "Photo or PDF — prices update here"], ["/app/ors/orders", Truck, "Orders", "Sent to suppliers · mark delivered"],
+        ["/app/ors/supplier-invoices", ClipboardList, "Supplier invoices", "Everything you have scanned"], ["/app/ors/suppliers", Users, "Suppliers", "Contacts and WhatsApp numbers"]] as const).map(([href, Icon, title, text]) =>
+        <Link key={href} href={href} className="group flex items-center gap-3 rounded-xl border border-line bg-white p-4 hover:border-brand-500 hover:shadow-sm">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700"><Icon className="h-5 w-5" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-xs text-muted">{text}</span></span><ChevronRight className="h-4 w-4 text-muted group-hover:text-brand-700" /></Link>)}
+    </div> : null}
+
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {([[Package, String(data.totals.products), "Total products", "Across all suppliers", "bg-blue-50 text-blue-700"],
         [Users, String(data.totals.suppliers), "Active suppliers", "From your invoices", "bg-indigo-50 text-indigo-700"],
@@ -194,15 +207,21 @@ export function SupplierPriceComparison({ companyId, companyName }: { companyId:
       <Card className="min-w-0 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">Supplier price comparison</h2>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <button type="button" aria-pressed={comparedOnly} onClick={() => { setComparedOnly(v => !v); setShowCount(25); }} title="Products you buy from two or more suppliers"
+            className={`min-h-10 rounded-full px-3 text-xs font-semibold ${comparedOnly ? "bg-brand-700 text-white" : "bg-wash text-slate-700 hover:bg-brand-50"}`}>{comparedOnly ? "✓ " : ""}Compared only</button>
           <label className="flex w-full min-w-0 items-center gap-2 rounded-lg border border-line px-3 sm:w-auto"><Search className="h-4 w-4 text-muted" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search for a product (e.g. chicken, milk…)" aria-label="Search products" className="h-10 w-full min-w-0 bg-transparent text-sm outline-none sm:w-64" /></label>
+          </div>
         </div>
+        <p className="mt-2 text-xs text-muted">Tap a price to order from that supplier, or <strong>Add</strong> to order at the best price. Prices come from your saved supplier invoices.</p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="text-xs text-muted"><tr><th className="py-2 pr-3">Product</th><th className="px-2">Pack size</th>{supplierColumns.map(s => <th key={s.id} className="px-2"><span translate="no" data-vtv-name="">{s.name}</span></th>)}<th className="px-2">Best price</th><th /></tr></thead>
-            <tbody>{products.map(product => {
+            <tbody>{shown.map(product => {
               const inOrder = order.find(line => line.key === product.key);
               return <tr key={product.key} className="border-t border-line align-middle">
-                <td className="py-3 pr-3 font-semibold"><span translate="no" data-vtv-name="">{product.name}</span>{product.aliases?.length ? <span className="block text-xs font-normal text-muted" title="Different spellings on supplier invoices, compared as one product">Also: {product.aliases.join(", ")}</span> : null}</td>
+                <td className="py-3 pr-3 font-semibold"><div className="flex items-center gap-3"><ProductPicture name={product.name} aliases={product.aliases ?? []} />
+                  <div className="min-w-0"><span translate="no" data-vtv-name="">{product.name}</span>{product.aliases?.length ? <span className="block text-xs font-normal text-muted" title="Different spellings on supplier invoices, compared as one product">Also: {product.aliases.join(", ")}</span> : null}</div></div></td>
                 <td className="px-2 text-muted">{packSize(product.name)}</td>
                 {supplierColumns.map(s => { const price = product.suppliers.find(p => p.supplierId === s.id);
                   return <td key={s.id} className="px-2 py-2">{price ? <button type="button" onClick={() => add(product, s.id)} title={`Order from ${s.name}`} className={`w-full rounded-lg px-2 py-1.5 text-center tabular-nums ${price.cheapest && cheaperExists(product) ? "border-2 border-emerald-400 bg-emerald-50" : "hover:bg-wash"}`}>
@@ -211,10 +230,13 @@ export function SupplierPriceComparison({ companyId, companyName }: { companyId:
                     <span className="block text-[11px] text-muted">{ukDate(price.latestOn)}</span>
                     {price.cheapest && cheaperExists(product) ? <span className="mt-0.5 inline-block rounded bg-emerald-600 px-1.5 text-[10px] font-bold text-white">Cheapest</span> : null}</button> : <span className="block text-center text-muted">—</span>}</td>; })}
                 <td className="px-2 tabular-nums"><span className="font-bold">{money(product.bestPrice, product.currency)}</span><span className="block max-w-40 truncate text-[11px] text-muted" title={product.suppliers.find(p => p.supplierId === product.bestSupplierId)?.supplierName}>{product.suppliers.find(p => p.supplierId === product.bestSupplierId)?.supplierName}</span>{product.savingPercent > 0 ? <span className="block text-xs font-semibold text-emerald-700">Save {product.savingPercent}%</span> : null}</td>
-                <td className="py-2">{inOrder ? <Stepper value={inOrder.quantity} name={product.name} onMinus={() => bump(inOrder.key, -1)} onPlus={() => bump(inOrder.key, 1)} /> : <Button type="button" variant="outline" className="min-h-9 whitespace-nowrap px-3 text-xs font-bold text-emerald-700" onClick={() => add(product)} aria-label={`Add ${product.name} to order`}>ADD</Button>}</td>
+                <td className="py-2">{inOrder ? <Stepper value={inOrder.quantity} name={product.name} onMinus={() => bump(inOrder.key, -1)} onPlus={() => bump(inOrder.key, 1)} /> : <Button type="button" variant="outline" className="min-h-9 whitespace-nowrap px-3 text-xs font-bold text-emerald-700" onClick={() => add(product)} aria-label={`Add ${product.name} to order`}><Plus className="h-4 w-4" />Add</Button>}</td>
               </tr>; })}</tbody>
           </table>
+          {!products.length ? <p className="py-6 text-center text-sm text-muted">No products match{query ? ` "${query}"` : ""}.</p> : null}
         </div>
+        {shown.length < products.length ? <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted"><span>Showing {shown.length} of {products.length} products</span>
+          <Button type="button" variant="outline" onClick={() => setShowCount(n => n + 25)}>Show more</Button></div> : null}
       </Card>
 
       <div className="grid content-start gap-5">
@@ -235,13 +257,32 @@ export function SupplierPriceComparison({ companyId, companyName }: { companyId:
       </div>
     </div> : null}
 
+    {order.length ? <div className="grid min-w-0 gap-5 xl:grid-cols-[1fr_380px]">
+      <Card className="min-w-0 p-5"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">Your order list <span className="ml-1 rounded bg-brand-700 px-2 py-0.5 text-xs text-white">{order.reduce((n, l) => n + l.quantity, 0)} items</span></h2>
+          <button type="button" className="rounded-md px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-50" onClick={() => { if (window.confirm("Remove everything from the order list?")) saveOrder([]); }}>Clear</button></div>
+        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[560px] text-left text-sm"><thead className="text-xs text-muted"><tr><th className="py-2">Product</th><th>Quantity</th><th>Supplier</th><th className="text-right">Unit price</th><th className="text-right">Total</th></tr></thead>
+          <tbody>{order.map(line => <tr key={line.key} className="border-t border-line"><td className="py-2 pr-2 font-semibold"><span translate="no" data-vtv-name="">{line.name}</span></td>
+            <td><Stepper value={line.quantity} name={line.name} onMinus={() => bump(line.key, -1)} onPlus={() => bump(line.key, 1)} /></td>
+            <td className="pr-2 text-brand-700"><span translate="no" data-vtv-name="">{line.supplierName}</span></td><td className="text-right tabular-nums">{money(line.unitPrice, line.currency)}</td><td className="text-right font-semibold tabular-nums">{money(line.unitPrice * line.quantity, line.currency)}</td></tr>)}</tbody></table></div></Card>
+      <Card className="min-w-0 p-5"><h2 className="text-xl font-bold">Orders by supplier</h2>
+        {!companyPhone || editingPhone ? <div className="mt-3"><PhoneAsk label="WhatsApp number for orders" help="Every WhatsApp order opens to this number." onSave={saveCompanyPhone} /></div> : null}
+        <ul className="mt-3 grid min-w-0 gap-3">{groups.map(group => <li key={group.supplierId} className="flex min-w-0 items-center gap-3 rounded-xl border border-line p-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-700 text-sm font-bold text-white">{group.supplierName.trim().charAt(0).toUpperCase()}</span>
+          <span className="min-w-0 flex-1"><span className="block break-words font-semibold leading-tight"><span translate="no" data-vtv-name="">{group.supplierName}</span></span><span className="text-xs text-muted">{group.lines.length} item{group.lines.length === 1 ? "" : "s"} · {money(group.total, currency)}</span></span>
+          <Button type="button" disabled={busy} className="min-h-9 shrink-0 px-3 text-xs" onClick={() => { const tab = window.open("", "_blank"); once(() => sendWhatsapp(group, tab)); }}><MessageCircle className="h-4 w-4" />Order</Button></li>)}</ul>
+        <div className="mt-4 border-t border-line pt-3"><p className="text-xs text-muted">Total order value</p><p className="text-2xl font-bold tabular-nums">{money(orderTotal, currency)}</p>
+          {orderAtHighest > orderTotal ? <p className="text-sm font-semibold text-emerald-700">You save {money(orderAtHighest - orderTotal, currency)} ({Math.round((orderAtHighest - orderTotal) / orderAtHighest * 100)}%) vs highest prices</p> : null}
+          <Button type="button" disabled={busy || !groups.length} className="mt-3 min-h-11 w-full" onClick={() => once(sendAll)}><Send className="h-5 w-5" />{busy ? "Saving…" : groups.length > 1 ? `Send all ${groups.length} orders on WhatsApp` : "Send order on WhatsApp"}</Button>
+          <Button type="button" variant="outline" className="mt-2 min-h-9 w-full text-xs" onClick={downloadPOs}><Download className="h-4 w-4" />Download purchase orders (CSV)</Button></div></Card>
+    </div> : null}
+
     <SupplierOrderHistory companyId={companyId} companyName={companyName} reloadToken={historyToken} />
 
     {notice ? <p role="status" className={`fixed inset-x-3 z-[60] mx-auto max-w-xl rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xl lg:left-[260px] ${order.length && !cartOpen ? "bottom-20" : "bottom-4"}`}>{notice}</p> : null}
 
     {order.length && !cartOpen ? <button type="button" onClick={() => setCartOpen(true)} className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl bg-brand-700 px-4 py-3 text-left text-white shadow-xl hover:bg-brand-800 lg:left-[260px]" aria-label="View cart">
       <span className="flex items-center gap-3"><ShoppingCart className="h-6 w-6" /><span><span className="block text-xs font-semibold opacity-90">{order.reduce((n, l) => n + l.quantity, 0)} item{order.reduce((n, l) => n + l.quantity, 0) === 1 ? "" : "s"} · {groups.length} supplier{groups.length === 1 ? "" : "s"}</span><span className="block text-lg font-bold tabular-nums">{money(orderTotal, currency)}</span></span></span>
-      <span className="flex items-center gap-1 font-bold">View cart<ChevronRight className="h-5 w-5" /></span></button> : null}
+      <span className="flex items-center gap-1 font-bold">View order<ChevronRight className="h-5 w-5" /></span></button> : null}
 
     {cartOpen ? <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Your cart" onKeyDown={e => { if (e.key === "Escape") setCartOpen(false); }}>
       <button type="button" aria-label="Close cart" className="absolute inset-0 bg-black/40" onClick={() => setCartOpen(false)} />
@@ -271,6 +312,12 @@ export function SupplierPriceComparison({ companyId, companyName }: { companyId:
         </div>
       </aside></div> : null}
   </div>;
+}
+
+// Picture tile for a product: a food or item picture chosen from its name, else its first letter.
+function ProductPicture({ name, aliases }: { name: string; aliases: string[] }) {
+  const icon = productIcon(`${name} ${aliases.join(" ")}`);
+  return <span aria-hidden="true" className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${icon ? "bg-wash text-2xl" : `text-base font-bold ${productTone(name)}`}`}>{icon ?? (name.trim().charAt(0).toUpperCase() || "?")}</span>;
 }
 
 // Quick + / - quantity control (going below 1 removes the item).

@@ -132,7 +132,7 @@ export function InvoiceEditor({ initialInvoice, onCancel, onSaved, onRetry, show
         } catch {}
       }
 
-      showToast({ title: confirmed ? "Invoice confirmed" : "Draft saved", description: "Saved. Its items are now included in price comparison.", tone: "success" });
+      showToast({ title: confirmed ? "Invoice confirmed" : "Invoice saved", description: "Saved. Its items are now included in price comparison.", tone: "success" });
       if (onSaved) onSaved(saved); else router.push(`/app/invoices/${saved.id}`);
     } catch (reason) { setErrors([reason instanceof Error ? reason.message : "Invoice could not be saved."]); }
     finally { submitting.current = false; setBusy(false); }

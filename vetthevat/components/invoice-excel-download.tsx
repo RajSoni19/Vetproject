@@ -68,7 +68,7 @@ export function InvoiceExcelDownload({ companyId, rows: givenRows }: { companyId
     <label className="grid gap-1 text-sm font-semibold">VAT status<select name="vatStatus" className="field-control" disabled={exporting}><option value="">All VAT statuses</option><option value="review-required">Needs checking</option><option value="not-evidenced">No VAT shown</option><option value="evidenced">VAT shown on invoice</option><option value="eligible">VAT can be claimed</option><option value="ineligible">VAT can't be claimed</option></select></label>
     <div className="grid content-end gap-1"><Button type="submit" disabled={exporting || Boolean(supplierError) || !range || !confirmedInPeriod}>{exporting ? "Preparing…" : "Download Excel"}</Button></div>
   </form>
-    {range ? <p role="status" className={`mt-3 text-sm ${confirmedInPeriod ? "text-muted" : "text-amber-800"}`}>{confirmedInPeriod ? `${confirmedInPeriod} confirmed invoice${confirmedInPeriod === 1 ? "" : "s"} in this period. Draft invoices are not included.` : "No confirmed invoices in this period. Choose another period, or confirm your draft invoices first."}</p> : null}
+    {range ? <p role="status" className={`mt-3 text-sm ${confirmedInPeriod ? "text-muted" : "text-amber-800"}`}>{confirmedInPeriod ? `${confirmedInPeriod} confirmed invoice${confirmedInPeriod === 1 ? "" : "s"} in this period. Unconfirmed invoices are not included.` : "No confirmed invoices in this period. Choose another period, or confirm your draft invoices first."}</p> : null}
     {supplierError ? <p role="alert" className="mt-3 text-sm text-red-800">{supplierError}</p> : null}
     {exportError ? <p role="alert" className="mt-3 text-sm text-red-800">{exportError}</p> : null}
   </section>;

@@ -40,7 +40,7 @@ export const appPatterns: [RegExp, string, string][] = [
   [/^(\d+) orders?$/, "$1 ઓર્ડર", "$1 ऑर्डर"],
   [/^(\d+) items?$/, "$1 વસ્તુઓ", "$1 आइटम"],
   [/^(\d+) records?$/, "$1 રેકોર્ડ", "$1 रिकॉर्ड"],
-  [/^(\d+) confirmed invoices? in this period\. Draft invoices are not included\.$/, "આ સમયગાળામાં $1 પુષ્ટિ થયેલ ઇન્વૉઇસ. ડ્રાફ્ટ ઇન્વૉઇસ સામેલ નથી.", "इस अवधि में $1 पुष्ट इनवॉइस। ड्राफ़्ट इनवॉइस शामिल नहीं हैं।"],
+  [/^(\d+) confirmed invoices? in this period\. (?:Draft|Unconfirmed) invoices are not included\.$/, "આ સમયગાળામાં $1 પુષ્ટિ થયેલ ઇન્વૉઇસ. ડ્રાફ્ટ ઇન્વૉઇસ સામેલ નથી.", "इस अवधि में $1 पुष्ट इनवॉइस। ड्राफ़्ट इनवॉइस शामिल नहीं हैं।"],
   [/^(\d+) days? remaining\.$/, "$1 દિવસ બાકી.", "$1 दिन शेष।"],
   [/^(\d+) invoices? · (.+) · VAT (.+)$/, "$1 ઇન્વૉઇસ · $2 · VAT $3", "$1 इनवॉइस · $2 · VAT $3"],
   [/^Page (\d+) of (\d+)$/, "પાનું $1 / $2", "पृष्ठ $1 / $2"],

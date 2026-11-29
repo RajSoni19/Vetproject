@@ -45,8 +45,12 @@ export class SupplierOrderInputError extends Error {}
 // The message the supplier receives lists only the items and quantities. Prices and
 // totals stay in the app, so the supplier never sees the prices you expect to pay.
 export function whatsappOrderMessage(order: { supplierName: string; lines: { quantity: number; name: string; unitPrice?: number }[]; total?: number; currency?: string }, companyName?: string, number?: string) {
-  const lines = order.lines.map(line => `- ${line.quantity} x ${line.name}`).join("\n");
-  return `*New order${number ? ` ${number}` : ""}*\nSupplier: ${order.supplierName}${companyName ? `\nFor: ${companyName}` : ""}\n\n${lines}`;
+  // One simple line per product, as the client asked: "1: product - quantity - supplier - price".
+  const symbol = ({ GBP: "£", EUR: "€", USD: "$" } as Record<string, string>)[order.currency ?? "GBP"] ?? "£";
+  const price = (value?: number) => typeof value === "number" && Number.isFinite(value) ? ` - ${symbol}${value.toFixed(2)}` : "";
+  const lines = order.lines.map((line, index) => `${index + 1}: ${line.name} - ${line.quantity} - ${order.supplierName}${price(line.unitPrice)}`).join("\n");
+  const heading = [number ? `Order ${number}` : "Order", companyName].filter(Boolean).join(" · ");
+  return `${heading}\n${lines}`;
 }
 // UK numbers for wa.me: 07xxx becomes 447xxx.
 export function whatsappNumber(phone: string | null) { const digits = (phone ?? "").replace(/\D/g, ""); return digits.startsWith("0") && !digits.startsWith("00") ? "44" + digits.slice(1) : digits.startsWith("00") ? digits.slice(2) : digits; }
