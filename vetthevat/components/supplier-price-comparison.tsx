@@ -38,7 +38,7 @@ export function SupplierPriceComparison({ companyId, companyName, home = false }
   // few months back (scanned today) must still offer its items. Default one year; the choice is
   // remembered on this device.
   const [weeks, setWeeksState] = useState(52);
-  useEffect(() => { try { const saved = Number(window.localStorage.getItem("vtv.price-weeks.v1")); if ([10, 12, 26, 52, 104, 5200].includes(saved)) setWeeksState(saved); } catch { /* storage blocked */ } }, []);
+  useEffect(() => { try { const saved = Number(window.localStorage.getItem("vtv.price-weeks.v1")); if ([4, 6, 10, 12, 26, 52, 104, 5200].includes(saved)) setWeeksState(saved); } catch { /* storage blocked */ } }, []);
   const setWeeks = (value: number) => { setWeeksState(value); try { window.localStorage.setItem("vtv.price-weeks.v1", String(value)); } catch { /* storage blocked */ } };
   const [query, setQuery] = useState("");
   // Compared only: products bought from two or more suppliers. Long lists show 25 rows at a time.
@@ -179,7 +179,7 @@ export function SupplierPriceComparison({ companyId, companyName, home = false }
   return <div className="grid min-w-0 grid-cols-1 gap-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="font-serif text-3xl italic text-slate-800">Buy Smarter. Save More.</p><p className="text-sm text-muted">Prices from your own supplier invoices · {data.window.weeks >= 5200 ? "all history" : `last ${data.window.weeks} weeks`}</p></div>
-      <select aria-label="Period" value={weeks} onChange={e => setWeeks(Number(e.target.value))} className="field-control h-10 w-auto"><option value={10}>Last 10 weeks</option><option value={12}>Last 12 weeks</option><option value={26}>Last 26 weeks</option><option value={52}>Last year</option><option value={104}>Last 2 years</option><option value={5200}>All history</option></select>
+      <select aria-label="Period" value={weeks} onChange={e => setWeeks(Number(e.target.value))} className="field-control h-10 w-auto"><option value={4}>Last 4 weeks</option><option value={6}>Last 6 weeks</option><option value={10}>Last 10 weeks</option><option value={12}>Last 12 weeks</option><option value={26}>Last 26 weeks</option><option value={52}>Last year</option><option value={104}>Last 2 years</option><option value={5200}>All history</option></select>
     </div>
 
     {home ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
