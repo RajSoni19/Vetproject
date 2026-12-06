@@ -24,7 +24,7 @@ export const orsWorkflowRoutes=[
  {path:'/app/ors/shopping',title:'Shopping Requisitions',group:'Purchasing'},
  {path:'/app/ors/sales',title:'Sales & Fulfilment',group:'Sales',action:'/app/ors/sales/new',actionLabel:'Create sales order'},
  {path:'/app/ors/sales/new',title:'Create Sales Order',parent:'/app/ors/sales'},
- {path:'/app/ors/prices',title:'Supplier Prices',group:'Insights'},
+ {path:'/app/ors/prices',title:'Price Comparison',group:'Insights'},
 ] as const;
 export function workflowRoute(path:string):{path:string;title:string;parent?:string;action?:string;actionLabel?:string}|undefined{
  if(/^\/app\/ors\/shopping-orders\/[a-f0-9-]{36}$/.test(path))return {path,title:'Shopping Order Details',parent:'/app/ors/shopping-orders'};
