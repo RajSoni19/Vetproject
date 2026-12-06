@@ -2,6 +2,7 @@
 // The first matching rule wins, so specific foods come before broad groups ("onion" before "veg").
 const RULES: [RegExp, string][] = [
   // Specific items first, so "Mango Chutney" is a jar, "Ginger Syrup" a drink, "Powder free Gloves" gloves.
+  [/ice ?cream|kulfi|gelato|sorbet|\b\d+(?:\.\d+)?\s*(?:litre|liter|ltr|l)\s+tub\b/i, "🍨"], [/mojito|cocktail|margarita|pina colada|daiquiri/i, "🍹"],
   [/glove/i, "🧤"], [/chutney|sauce|ketchup|mayo|pickle|vinegar|puree|purée/i, "🫙"], [/juice|cordial|syrup|syrop|monin/i, "🧃"], [/samosa|pakora|spring roll/i, "🥟"], [/gas cylinder|co2|beverage gas/i, "🧯"],
   [/ginger ale|ginger beer|cola|coke|pepsi|fanta|sprite|lemonade|tonic|soda|postmix|7up/i, "🥤"], [/cider|beer|lager|keg|cobra|kingfisher|moretti|corona|heineken|fosters|madri|tusker/i, "🍺"],
   [/cabbage|lettuce|kale|cavolo/i, "🥬"], [/spinach|palak|methi|coriander|dhaniya|mint|basil|herb|parsley|curry leaf/i, "🌿"],

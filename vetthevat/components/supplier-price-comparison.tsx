@@ -381,9 +381,9 @@ function ProductCard({ product, line, changed, onAdd, onBump }: { product: Produ
         <h3 className="break-words font-semibold leading-snug"><span translate="no" data-vtv-name="">{product.name}</span></h3>
         <p className="mt-0.5 text-xs text-muted">{pack !== "—" ? `${pack} · ` : ""}{product.suppliers.length} supplier{many ? "s" : ""}</p>
         {product.aliases?.length ? <p className="truncate text-xs text-muted" title={`Also on invoices as: ${product.aliases.join(", ")}`}>Also: {product.aliases.join(", ")}</p> : null}
+        {cheaperExists(product) && product.savingPercent > 0 ? <span className="mt-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">Save {product.savingPercent}%</span>
+          : changed ? <span className="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">Price changed</span> : null}
       </div>
-      {cheaperExists(product) && product.savingPercent > 0 ? <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">Save {product.savingPercent}%</span>
-        : changed ? <span className="shrink-0 rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800">Price changed</span> : null}
     </div>
     <div className="mt-4 flex items-end justify-between gap-2">
       <div className="min-w-0"><p className="text-xs font-semibold text-muted">{many ? "Best price" : "Last price"}</p>
@@ -426,7 +426,7 @@ function ProductPicture({ name, aliases, size = "md" }: { name: string; aliases:
   const icon = productIcon(`${name} ${aliases.join(" ")}`);
   const box = size === "lg" ? "h-14 w-14 rounded-2xl" : size === "sm" ? "h-9 w-9 rounded-lg" : "h-11 w-11 rounded-xl";
   const text = icon ? (size === "lg" ? "text-3xl" : size === "sm" ? "text-lg" : "text-2xl") : size === "sm" ? "text-sm" : "text-base";
-  return <span aria-hidden="true" className={`grid shrink-0 place-items-center ${box} ${text} ${icon ? "bg-gradient-to-br from-wash to-brand-50" : `font-bold ${productTone(name)}`}`}>{icon ?? (name.trim().charAt(0).toUpperCase() || "?")}</span>;
+  return <span aria-hidden="true" className={`grid shrink-0 place-items-center ${box} ${text} ${icon ? "bg-gradient-to-br from-wash to-brand-50" : `font-bold ${productTone(name)}`}`}>{icon ?? ((name.match(/\b(?!(?:litre|liter|ltr|kg|ml|cl|pack|pk|box|tub|case|bag|x)\b)[A-Za-z]{2,}/i)?.[0] ?? name.trim()).charAt(0).toUpperCase() || "?")}</span>;
 }
 
 // Quick + / - quantity control (going below 1 removes the item).
