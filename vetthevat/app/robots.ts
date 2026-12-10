@@ -21,7 +21,8 @@ export default function robots(): MetadataRoute.Robots {
         "/security",
         "/product",
         "/privacy",
-        "/terms"
+        "/terms",
+        "/delete-account"
       ],
       disallow: "/"
     },

@@ -143,7 +143,7 @@ function Footer() {
         <div className="grid gap-8 sm:grid-cols-3">
           <FooterList title="Product" items={["Home", "Product", "Benefits", "Features", "How it works", "Mobile app"]} hrefs={["/", "/product", "/benefits", "/features", "/how-it-works", "/mobile-app"]} />
           <FooterList title="Learn more" items={["Pricing", "FAQs", "Privacy", "Terms", "Disclaimer", "Sign in"]} hrefs={["/pricing", "/faq", "/privacy", "/terms", "/disclaimer", "/login"]} />
-          <FooterList title="Help" items={["About", "Support", "Contact", "Security"]} hrefs={["/about", "/support", "/contact", "/security"]} />
+          <FooterList title="Help" items={["About", "Support", "Contact", "Security", "Delete account"]} hrefs={["/about", "/support", "/contact", "/security", "/delete-account"]} />
         </div>
       </div>
       {/* Legal company details (Companies Act 2006 requires the name, number and registered office). */}

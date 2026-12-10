@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 export function GlobalLanguageSwitcher() {
   const pathname = usePathname();
-  const publicPages = new Set(["/", "/about", "/product", "/benefits", "/features", "/how-it-works", "/mobile-app", "/pricing", "/faq", "/contact", "/support", "/security", "/privacy", "/terms", "/disclaimer", "/get-started", "/get-started/thank-you"]);
+  const publicPages = new Set(["/", "/about", "/product", "/benefits", "/features", "/how-it-works", "/mobile-app", "/pricing", "/faq", "/contact", "/support", "/security", "/privacy", "/terms", "/delete-account", "/disclaimer", "/get-started", "/get-started/thank-you"]);
   if (publicPages.has(pathname)) return null;
   // Signed-in workspace: the language menu sits in the top bar next to Sign out (authenticated-session).
   if (pathname === "/app" || pathname.startsWith("/app/")) return null;

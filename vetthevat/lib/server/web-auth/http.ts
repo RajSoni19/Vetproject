@@ -6,13 +6,14 @@ import type { WebAuthServices } from "@/lib/server/web-auth/runtime";
 import {onboardingEnabled,onboardCompany,ownedBillingAccounts} from "@/lib/server/saas/onboarding";
 import {teamEnabled,teamRequest} from "@/lib/server/saas/team";
 import {billingRequest} from "@/lib/server/saas/billing";
+import {deleteOwnAccount} from "@/lib/server/web-auth/account-deletion";
 import {accountProfileUpdateEnabled} from "@/lib/server/web-auth/profile-activation";
 import {accountLanguagePreferenceEnabled,localeInput} from "@/lib/server/web-auth/language-preference";
 const cache={"cache-control":"private, no-store, max-age=0","referrer-policy":"no-referrer"};
 function cookie(token:string,maxAge:number){return `__Host-vetthevat-session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;}
 export async function webAuthHandler(request:Request,services:WebAuthServices|undefined){
  const path=new URL(request.url).pathname;
- const methods:Record<string,string[]>={"/api/auth/change-password":["POST"],"/api/auth/session":["GET","POST"],"/api/auth/register":["POST"],"/api/auth/forgot-password":["POST"],"/api/auth/verification":["POST"],"/api/auth/verify-email":["POST"],"/api/auth/reset-password":["POST"],"/api/auth/logout":["POST"],"/api/auth/sessions":["GET"],"/api/auth/revoke-session":["POST"],"/api/account/profile":["GET","PUT"],"/api/account/companies":["GET","POST"],"/api/account/team":["GET","POST"],"/api/account/billing":["GET","POST"]};
+ const methods:Record<string,string[]>={"/api/auth/change-password":["POST"],"/api/auth/session":["GET","POST"],"/api/auth/register":["POST"],"/api/auth/forgot-password":["POST"],"/api/auth/verification":["POST"],"/api/auth/verify-email":["POST"],"/api/auth/reset-password":["POST"],"/api/auth/logout":["POST"],"/api/auth/sessions":["GET"],"/api/auth/revoke-session":["POST"],"/api/account/profile":["GET","PUT"],"/api/account/companies":["GET","POST"],"/api/account/team":["GET","POST"],"/api/account/billing":["GET","POST"],"/api/account/delete":["POST"]};
  if(!methods[path]?.includes(request.method))return new Response(null,{status:405,headers:{...cache,Allow:(methods[path]??[]).join(", ")}});
  try{
   const s=configured(services),mutation=request.method!=="GET";if(mutation)protectRequest(request,s.config.origin);
@@ -30,6 +31,8 @@ export async function webAuthHandler(request:Request,services:WebAuthServices|un
   if(path==="/api/auth/sessions")return reply({sessions:await s.store.sessions(p.userId),currentSessionId:p.sessionId});
   if(path==="/api/auth/revoke-session"){const body=objectBody(await jsonBody(request,1000),["id"]);await s.store.revoke(p,uuid(body.id));return reply({revoked:true},200,body.id===p.sessionId?{"set-cookie":cookie("",0)}:{});}
   if(path==="/api/account/billing")return reply(await billingRequest(request,s,p));
+  // Delete my account: signs out everywhere, so the session cookie is cleared too.
+  if(path==="/api/account/delete")return reply(await deleteOwnAccount(await jsonBody(request,2000),s,p,await ownedBillingAccounts(s,p)),200,{"set-cookie":cookie("",0)});
   if(path==="/api/account/team"){if(!teamEnabled(process.env))throw new ApiError(503,"UNAVAILABLE","Team services require the reviewed isolated migration.");return reply(await teamRequest(request,s,p));}
   if(path==="/api/account/companies"){
    if(!mutation)return reply({companies:await s.store.companies(p.userId),onboardingEnabled:onboardingEnabled(process.env),accounts:onboardingEnabled(process.env)?await ownedBillingAccounts(s,p):[]});
